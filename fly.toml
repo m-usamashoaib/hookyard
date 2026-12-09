@@ -1,0 +1,38 @@
+# fly launch --no-deploy picks a free app name and writes it here.
+app = "hookyard"
+primary_region = "iad" # near Stripe, GitHub and Shopify, which send from the US
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[deploy]
+  # Runs once per deploy, before the new version takes traffic.
+  release_command = "node scripts/migrate.ts"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  PUBLIC_URL = "https://hookyard.fly.dev"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_start_machines = true
+  # The worker retries deliveries in the background, so one machine stays up.
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

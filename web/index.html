@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hookyard: webhooks that don't get lost</title>
+    <meta name="description" content="Receive, verify, queue, retry and replay webhooks from Stripe, GitHub and Shopify, and forward them to your laptop. Built on Node.js and PostgreSQL." />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/">hookyard</a>
+      <nav>
+        <a href="https://github.com/m-usamashoaib/hookyard">Source code</a>
+      </nav>
+    </header>
+
+    <main id="landing" hidden>
+      <section class="hero">
+        <h1>Webhooks that don't get lost.</h1>
+        <p class="lead">
+          Hookyard sits between Stripe, GitHub or Shopify and your app. It checks every webhook's signature, stores it before
+          answering, and keeps retrying your app until it gets through. You can replay any event, or forward them to your laptop.
+        </p>
+        <button id="start" class="primary">Start a demo workspace</button>
+        <p class="muted small">Private to you, no sign-up, deleted after 24 hours.</p>
+        <p id="start-error" class="error" hidden></p>
+      </section>
+      <ul class="points">
+        <li><b>Stored before it's acknowledged.</b> The sender only gets its 200 once the event is safely in PostgreSQL.</li>
+        <li><b>Retried with backoff.</b> 5 seconds, then doubling up to 6 hours, with jitter, honouring Retry-After.</li>
+        <li><b>Many workers, no double sends.</b> A PostgreSQL queue with SKIP LOCKED and leases that expire if a worker dies.</li>
+        <li><b>Safe to point anywhere.</b> Destinations on private networks and cloud metadata addresses are refused.</li>
+      </ul>
+    </main>
+
+    <main id="app" hidden>
+      <p class="expiry muted small" id="expiry"></p>
+      <div class="grid">
+        <section class="panel">
+          <h2>Sources</h2>
+          <p class="muted small">Give the provider this address and secret. Hookyard checks every signature with it.</p>
+          <div id="sources"></div>
+        </section>
+        <section class="panel">
+          <h2>Destinations</h2>
+          <p class="muted small">Every verified event is delivered to each active destination, retried until it succeeds.</p>
+          <div id="destinations"></div>
+          <form id="add-destination" class="inline-form">
+            <input name="name" placeholder="Name" maxlength="60" required aria-label="Destination name" />
+            <input name="url" type="url" placeholder="https://your-app.example/webhooks" required aria-label="Destination URL" />
+            <button>Add</button>
+          </form>
+          <p id="destination-error" class="error" hidden></p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Forward to your machine</h2>
+        <p class="muted small">Run this in a clone of the repository. Events go to your local server, and failures are retried like any other destination.</p>
+        <pre id="cli" class="code"></pre>
+        <button id="rotate" class="quiet">Create a new token</button>
+      </section>
+
+      <section class="panel">
+        <div class="row">
+          <h2>Events</h2>
+          <span class="muted small" id="live">Updates every 2 seconds</span>
+        </div>
+        <table class="events">
+          <thead><tr><th>Received</th><th>Source</th><th>Signature</th><th>Deliveries</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+        <p id="no-events" class="muted" hidden>No events yet. Press "Send a test event" on the source above.</p>
+      </section>
+
+      <section class="panel" id="detail" hidden>
+        <div class="row">
+          <h2 id="detail-title">Event</h2>
+          <button id="replay" class="primary">Replay to all destinations</button>
+        </div>
+        <p id="detail-meta" class="muted small"></p>
+        <div class="grid">
+          <div><h3>Headers</h3><pre id="detail-headers" class="code"></pre></div>
+          <div><h3>Body</h3><pre id="detail-body" class="code"></pre></div>
+        </div>
+        <h3>Deliveries</h3>
+        <div id="detail-deliveries"></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+node_modules
+test
+.git
+.env
+.env.*
+*.log
+scripts/local-db.ts
+scripts/postgres.ts
+scripts/load.ts

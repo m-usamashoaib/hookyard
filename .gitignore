@@ -1,0 +1,9 @@
+/node_modules
+/coverage
+.DS_Store
+*.log
+
+# Settings with secrets stay on your machine
+.env
+.env.*
+!.env.example
