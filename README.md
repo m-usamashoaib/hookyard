@@ -4,7 +4,7 @@ A webhook gateway. Point Stripe, GitHub or Shopify at Hookyard instead of your a
 
 Built with **Node.js, TypeScript, Fastify and PostgreSQL**. The queue is PostgreSQL too, so there's nothing else to run.
 
-**🔗 Live demo:** [hookyard.fly.dev](https://hookyard.fly.dev) · **👤 Author:** [Muhammad Usama Shoaib](https://m-usamashoaib.github.io)
+**🔗 Live demo:** [hookyard.onrender.com](https://hookyard.onrender.com) · **👤 Author:** [Muhammad Usama Shoaib](https://m-usamashoaib.github.io)
 
 ![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6) ![Fastify](https://img.shields.io/badge/Fastify-5-black) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791) ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -50,7 +50,7 @@ That means a slow receiver can, rarely, get the same event twice. Every delivery
 Copy the command from the dashboard, or:
 
 ```bash
-npm run cli -- listen --server https://hookyard.fly.dev --token hy_... --forward http://localhost:3000/webhooks
+npm run cli -- listen --server https://hookyard.onrender.com --token hy_... --forward http://localhost:3000/webhooks
 ```
 
 ```
@@ -123,19 +123,15 @@ npm run test:db           # queue, leases, isolation and the HTTP API, against a
 
 The database tests start their own PostgreSQL. They cover, among other things: real Stripe signatures from the Stripe SDK, forged and altered bodies, bodies forwarded byte for byte, two workers racing for the same deliveries, a worker whose lease expired reporting late, one workspace trying to read or change another's events, cross-site requests with a visitor's cookie, and the CLI running as its own process against a local server that fails once.
 
-## Deploy to Fly.io
+## Deploy
 
-```bash
-fly launch --no-deploy                        # pick a name and region; keeps this fly.toml
-fly secrets set DATABASE_URL=postgresql://... METRICS_TOKEN=...
-fly deploy                                    # runs the migrations, then starts the new version
-```
+It's one Docker image, configured by environment variables (see `.env.example`), with any PostgreSQL 15+. It runs the migrations each time it starts, under a lock, so several instances can start at once. Each instance runs both the web server and a worker; to scale, run more, and they share the queue.
 
-Any PostgreSQL 15+ works, such as Neon or Fly's own. Set `PUBLIC_URL` in `fly.toml` to the app's address. One machine runs both the web server and the worker; to scale, add machines, and they share the queue.
+**On Render, free:** in the Render dashboard choose **New → Blueprint** and pick this repository. `render.yaml` sets up the service; Render asks for `DATABASE_URL` and `DATABASE_URL_UNPOOLED`, for example from a free [Neon](https://neon.tech) database.
 
 ## Limits
 
-This is a portfolio project with a public demo, so demo workspaces are deleted after 24 hours and limited to 2,000 events a day. Request bodies are capped at 256 KB. There are no user accounts: a workspace belongs to whoever holds its token.
+This is a portfolio project with a public demo, so demo workspaces are deleted after 24 hours and limited to 2,000 events a day. The demo runs on Render's free plan, which sleeps after 15 minutes without visitors: the first visit after that takes about a minute, and retries that came due in the meantime are sent once it wakes. Request bodies are capped at 256 KB. There are no user accounts: a workspace belongs to whoever holds its token.
 
 ## License
 

@@ -6,7 +6,8 @@ import { buildServer } from "./server.ts";
 import { startWorker } from "./worker.ts";
 
 const port = Number(process.env.PORT ?? 8080);
-const publicUrl = (process.env.PUBLIC_URL ?? `http://localhost:${port}`).replace(/\/$/, "");
+// Render sets RENDER_EXTERNAL_URL to the service's address.
+const publicUrl = (process.env.PUBLIC_URL ?? process.env.RENDER_EXTERNAL_URL ?? `http://localhost:${port}`).replace(/\/$/, "");
 const allowPrivate = process.env.ALLOW_PRIVATE_DESTINATIONS === "1";
 if (allowPrivate && process.env.NODE_ENV === "production") throw new Error("ALLOW_PRIVATE_DESTINATIONS is for local development only.");
 

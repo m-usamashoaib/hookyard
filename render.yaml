@@ -1,0 +1,18 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, then pick this repository.
+# Render asks for the two database URLs when the Blueprint is created.
+services:
+  - type: web
+    name: hookyard
+    runtime: docker
+    plan: free
+    region: virginia # next to the database (Neon, AWS us-east-1)
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: METRICS_TOKEN
+        generateValue: true

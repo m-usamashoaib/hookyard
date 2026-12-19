@@ -12,7 +12,7 @@ const flag = (name: string) => {
 };
 
 const command = args[0];
-const server = (flag("server") ?? process.env.HOOKYARD_URL ?? "https://hookyard.fly.dev").replace(/\/$/, "");
+const server = (flag("server") ?? process.env.HOOKYARD_URL ?? "https://hookyard.onrender.com").replace(/\/$/, "");
 const token = flag("token") ?? process.env.HOOKYARD_TOKEN ?? "";
 const forward = flag("forward");
 

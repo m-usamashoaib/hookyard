@@ -10,4 +10,6 @@ COPY db ./db
 COPY scripts/migrate.ts scripts/migrations.ts ./scripts/
 USER node
 EXPOSE 8080
-CMD ["node", "src/main.ts"]
+# Migrations run on every start: they take a lock and skip what's already applied,
+# so several instances starting at once is fine.
+CMD ["sh", "-c", "node scripts/migrate.ts && exec node src/main.ts"]
