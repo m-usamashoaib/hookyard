@@ -150,6 +150,13 @@ test("destinations must be valid, and the demo can't be pointed at a private net
   const strict = buildServer({ publicUrl: "https://hookyard.example" });
   const res = await strict.inject({ method: "POST", url: "/api/destinations", headers: { authorization: `Bearer ${w.token}`, "content-type": "application/json" }, payload: { sourceId: w.sources[0].id, name: "X", kind: "http", url: "http://example.com/hook" } });
   assert.deepEqual([res.statusCode, res.json().error], [400, "Use an https:// URL."]);
+  for (const url of ["https://169.254.169.254/latest/meta-data/", "https://10.0.0.5/hook", "https://[::1]/hook", "https://[::ffff:127.0.0.1]/x", "https://localhost/hook", "https://app.localhost/hook"]) {
+    const r = await strict.inject({ method: "POST", url: "/api/destinations", headers: { authorization: `Bearer ${w.token}`, "content-type": "application/json" }, payload: { sourceId: w.sources[0].id, name: "X", kind: "http", url } });
+    assert.equal(r.statusCode, 400, url);
+    assert.match(r.json().error, /private network/, url);
+  }
+  const ok = await strict.inject({ method: "POST", url: "/api/destinations", headers: { authorization: `Bearer ${w.token}`, "content-type": "application/json" }, payload: { sourceId: w.sources[0].id, name: "X", kind: "http", url: "https://example.com/hook" } });
+  assert.equal(ok.statusCode, 200, "a public address is still accepted");
   await strict.close();
 });
 

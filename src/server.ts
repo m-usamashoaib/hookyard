@@ -4,7 +4,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { z } from "zod";
 import { metrics, registry } from "./metrics.ts";
 import { claim, ingest, loadJob, MAX_BODY, replay } from "./queue.ts";
-import { checkUrl, UnsafeDestination } from "./send.ts";
+import { checkDestination, UnsafeDestination } from "./send.ts";
 import { LEASE_MS, outboundHeaders } from "./worker.ts";
 import { PROVIDERS, sameSecret } from "./verify.ts";
 import * as ws from "./workspace.ts";
@@ -164,7 +164,7 @@ export function buildServer(o: ServerOptions) {
             maxAttempts: z.number().int().min(1).max(20).default(8),
           })
           .parse(req.body);
-        if (d.kind === "http") checkUrl(d.url ?? "", { allowHttp: o.allowPrivate });
+        if (d.kind === "http") checkDestination(d.url ?? "", { allowPrivate: o.allowPrivate });
         return { id: await ws.addDestination(wid(req), d) };
       });
       authed.patch("/api/destinations/:id", async (req) => {

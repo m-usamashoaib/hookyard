@@ -54,6 +54,18 @@ export function checkUrl(raw: string, { allowHttp = false } = {}): URL {
   return url;
 }
 
+/**
+ * Checks a destination when it's saved, so an obviously private one gets a clear error at
+ * once. Names are only checked again when sending, because DNS can change in between.
+ */
+export function checkDestination(raw: string, { allowPrivate = false } = {}): URL {
+  const url = checkUrl(raw, { allowHttp: allowPrivate });
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  const local = isIP(host) ? !isPublicAddress(host) : host === "localhost" || host.endsWith(".localhost");
+  if (local && !allowPrivate) throw new UnsafeDestination("That address is on a private network. Hookyard only sends to public addresses.");
+  return url;
+}
+
 export type SendResult = { status: number | null; durationMs: number; response: string; retryAfter?: string; error?: string };
 
 type Options = {
